@@ -77,6 +77,7 @@ class TestLibraryEmits(unittest.TestCase):
 
     def test_successful_login_does_not_emit(self):
         with patch.object(sensaphone_auth, 'decrypt_password', return_value='x'), \
+             patch.object(sensaphone_auth, 'store_session_ssm'), \
              patch.object(sensaphone_auth, 'sensaphone_request',
                           return_value={'result': {'success': True},
                                         'response': {'session': 's', 'acctid': 1,
