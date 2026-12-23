@@ -4,7 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pysensaphone"
-version = "0.7.0"
+# 0.8.0: API helpers raise SensaphoneAPIError/SensaphoneAuthError instead of
+# returning False/None, requests are timeout-bounded, and the session cache is
+# timezone-aware. All three change behaviour for callers.
+version = "0.8.0"
 authors = [
   { name="Brian Vermilion" },
 ]
