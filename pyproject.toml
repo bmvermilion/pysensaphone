@@ -23,6 +23,10 @@ classifiers = [
 dependencies = [
     "requests",
     "boto3",
+]
+
+[project.optional-dependencies]
+history = [
     "pandas",
 ]
 
