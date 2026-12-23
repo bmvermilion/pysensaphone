@@ -16,7 +16,7 @@ jobs:
           python-version: "3.11"
 
       - name: Install package
-        run: pip install .
+        run: pip install ".[history]"
 
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
