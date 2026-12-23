@@ -243,6 +243,11 @@ $RECYCLE.BIN/
 
 # End of https://www.gitignore.io/api/osx,linux,python,windows,pycharm,visualstudiocode
 
+# Live session tokens written by local (non-Lambda) runs. The old pattern only
+# matched pysensaphone/creds.json while the code writes creds.json into the
+# working directory, which is how one of these reached git history.
+creds.json
+*/creds.json
 pysensaphone/creds.json
 venv/*
 .idea/*
