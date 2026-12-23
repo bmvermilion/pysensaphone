@@ -6,6 +6,7 @@ from contextlib import redirect_stdout
 from unittest.mock import patch
 
 from pysensaphone import sensaphone_auth, water_logic
+from pysensaphone.exceptions import SensaphoneAPIError
 from pysensaphone.metrics import emit_metric
 
 
@@ -67,13 +68,16 @@ class TestLibraryEmits(unittest.TestCase):
             payload['_aws']['CloudWatchMetrics'][0]['Metrics'][0]['Name'], 'MissingParameter')
 
     def test_auth_failure_emits(self):
+        """Login failures raise; the metric is what pages."""
+        buffer = io.StringIO()
         with patch.object(sensaphone_auth, 'decrypt_password', return_value='x'), \
              patch.object(sensaphone_auth, 'sensaphone_request',
-                          return_value={'result': {'success': False, 'code': 401}}):
-            result, out = capture(sensaphone_auth.sensaphone_login)
+                          side_effect=SensaphoneAPIError('bad credentials', code=401)):
+            with redirect_stdout(buffer):
+                with self.assertRaises(SensaphoneAPIError):
+                    sensaphone_auth.sensaphone_login()
 
-        self.assertFalse(result)
-        self.assertEqual(json.loads(out.splitlines()[0])['AuthFailure'], 1)
+        self.assertEqual(json.loads(buffer.getvalue().splitlines()[0])['AuthFailure'], 1)
 
     def test_successful_login_does_not_emit(self):
         with patch.object(sensaphone_auth, 'decrypt_password', return_value='x'), \

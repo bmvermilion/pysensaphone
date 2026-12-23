@@ -1,7 +1,66 @@
 import datetime
 import unittest
 
-from pysensaphone.water_logic import is_within_daily_window, parse_tank_level
+from pysensaphone.water_logic import (
+    is_within_daily_window,
+    is_within_window,
+    parse_tank_level,
+)
+
+
+class TestIsWithinWindow(unittest.TestCase):
+    """The 15-minute tick window: opens at the timer, never before it.
+
+    The previous predicate was `15 > (target - now) >= -1`, which accepted a run
+    up to 15 minutes *before* the timer and only 1 minute after it. With a
+    15-minute cron that meant the earlier tick always matched, so a 21:00 timer
+    switched the pump at 20:45, and a tick that started more than a minute late
+    matched nothing at all.
+    """
+
+    @staticmethod
+    def _at(hour, minute, second=0):
+        return datetime.datetime(2024, 11, 15, hour, minute, second)
+
+    def test_fires_exactly_at_the_timer(self):
+        self.assertTrue(is_within_window('21:00', self._at(21, 0)))
+
+    def test_fires_just_after_the_timer(self):
+        self.assertTrue(is_within_window('21:00', self._at(21, 0, 30)))
+
+    def test_fires_ten_minutes_late(self):
+        """A delayed scheduled run must still act."""
+        self.assertTrue(is_within_window('21:00', self._at(21, 10)))
+
+    def test_window_end_is_inclusive(self):
+        """The following tick repeats the command, which is a harmless no-op."""
+        self.assertTrue(is_within_window('21:00', self._at(21, 15)))
+
+    def test_does_not_fire_one_minute_late_past_the_window(self):
+        self.assertFalse(is_within_window('21:00', self._at(21, 16)))
+
+    def test_does_not_fire_before_the_timer(self):
+        """Regression: 20:45 used to match a 21:00 timer."""
+        self.assertFalse(is_within_window('21:00', self._at(20, 45)))
+        self.assertFalse(is_within_window('21:00', self._at(20, 59, 59)))
+
+    def test_does_not_fire_much_later(self):
+        self.assertFalse(is_within_window('21:00', self._at(22, 0)))
+
+    def test_timer_just_before_midnight_matches_after_midnight(self):
+        """23:50 -> 00:00 must work: the target belongs to yesterday."""
+        self.assertTrue(is_within_window('23:50', self._at(0, 0)))
+        self.assertTrue(is_within_window('23:50', self._at(0, 4)))
+        self.assertFalse(is_within_window('23:50', self._at(0, 30)))
+
+    def test_window_width_is_respected(self):
+        self.assertTrue(is_within_window('10:00', self._at(10, 5), window_minutes=5))
+        self.assertFalse(is_within_window('10:00', self._at(10, 6), window_minutes=5))
+
+    def test_empty_and_malformed(self):
+        for bad in ('', None, 'nope', '21', '21:00:00', '25:00', '21:99'):
+            with self.subTest(timer=bad):
+                self.assertFalse(is_within_window(bad, self._at(12, 0)))
 
 
 class TestIsWithinDailyWindow(unittest.TestCase):
