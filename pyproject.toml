@@ -4,10 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pysensaphone"
-# 0.8.0: API helpers raise SensaphoneAPIError/SensaphoneAuthError instead of
-# returning False/None, requests are timeout-bounded, and the session cache is
-# timezone-aware. All three change behaviour for callers.
-version = "0.8.0"
+# 0.8.1: raise the read timeout from 20 s to 30 s after real device reads were
+# observed taking 19-23 s. 0.8.0: API helpers raise SensaphoneAPIError/
+# SensaphoneAuthError instead of returning False/None, requests are timeout-
+# bounded, and the session cache is timezone-aware. All three change behaviour
+# for callers.
+version = "0.8.1"
 authors = [
   { name="Brian Vermilion" },
 ]

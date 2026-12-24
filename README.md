@@ -42,8 +42,10 @@ revocation or a conflicting login would otherwise page on every run until the ca
 expiry passed, never recovering on its own.
 
 Requests are bounded: `get_sensaphone.CONNECT_TIMEOUT` (5 s) and `READ_TIMEOUT`
-(20 s). Without them a hung read consumed the caller's whole Lambda timeout and the
-caller could not tell whether its write had landed.
+(30 s). Without them a hung read consumed the caller's whole Lambda timeout and the
+caller could not tell whether its write had landed. The read bound was raised from
+20 s after the 2026-12-24 incident: successful device reads were taking 19-23 s,
+so 20 s was clipping requests that would have completed.
 
 ## Environment
 - `SENSAPHONE_USERNAME`: Sensaphone login name. Defaults to the Melody Woods WorkMail address.
@@ -66,7 +68,7 @@ ambient region, not a hardcoded one).
 two ways so it can be read back from CloudWatch without deploying a debug build: every
 handler result body carries `library_version` (logged at INFO by
 `water_logic.format_lambda_result`), and the login log line reads
-`Auth Success (pysensaphone 0.8.0)`. `tests/test_version.py` fails if `__init__.py` and
+`Auth Success (pysensaphone 0.8.1)`. `tests/test_version.py` fails if `__init__.py` and
 `pyproject.toml` drift, and `make verify-deploy`'s `BUILD_STAMP` proves the commit while
 `library_version` proves the vendored layer inside it.
 
